@@ -991,6 +991,13 @@ may mean a budget was hit, not that the data is missing.**
 
 - Bound variable-length traversals as tightly as the task allows; `*1..3` and
   `*1..10` can differ by orders of magnitude in work.
+- **Filter relationship properties in `WHERE`, not in the pattern.**
+  `-[r:T {kind: 'x'}]->` and `-[r:T]->` with `WHERE r.kind = 'x'` return the same
+  rows, but the property map is much slower when many relationships match. On
+  0.5.0 (one node, local store) with half of 20,000 edges matching, the map took
+  about 21 s and `WHERE` about 4 s; with half of 30,000 the map passed the 30 s
+  deadline and `WHERE` took about 6 s. `LIMIT` does not help the map form. When
+  only a few edges match, both are fast.
 - Prefer one `algo.MSpaths` call over N client-side path queries.
 - Cancel long queries with
   `POST /v1/graphs/{graph_id}/queries/{query_id}/cancel`, using the `query_id`
